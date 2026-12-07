@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HPE Partner Analyzer | Ingram Micro</title>
+<style>
+  :root {
+    --bg-main: #f4f6f9;
+    --bg-card: #ffffff;
+    --bg-header: #1b2432;
+    --bg-subbar: #f8fafc;
+    --border: #e2e8f0;
+    --text-primary: #1e293b;
+    --text-secondary: #64748b;
+    --accent-green: #01a982;
+    --accent-blue: #2563eb;
+    --accent-amber: #d97706;
+    --accent-red: #dc2626;
+    --pill-active-bg: #1b2432;
+    --pill-active-text: #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg-main);
+    color: var(--text-primary);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .top-header {
+    background: var(--bg-header);
+    color: #fff;
+    padding: 18px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .brand, .header-actions, .report-bar, .history-heading, .calendar-nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand { gap: 16px; }
+  .brand img {
+    width: clamp(92px, 18vw, 144px);
+    height: auto;
+    background: #fff;
+    padding: 7px 8px;
+    border-radius: 7px;
+  }
+  .brand h1 { font-size: clamp(17px, 3.6vw, 23px); line-height: 1.15; }
+  .brand p { color: #b7c8dc; margin-top: 4px; font-size: 12px; }
+  .header-actions { flex-wrap: wrap; }
+  .btn-upload, .btn-history, .calendar-nav button, .history-heading button {
+    border: 1px solid transparent;
+    border-radius: 7px;
+    min-height: 38px;
+    padding: 7px 14px;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 650;
+  }
+  .btn-upload { background: #007858; color: #fff; }
+  .btn-upload:hover { background: #00684c; }
+  .top-header .btn-upload { background: #93ebd1; color: #103429; }
+  .top-header .btn-upload:hover { background: #bbf7e5; }
+  .btn-history { background: #2a384c; color: #fff; border-color: #506078; }
+  .btn-history:hover { background: #374b66; }
+  .calendar-icon {
+    position: relative;
+    display: inline-block;
+    width: 14px;
+    height: 13px;
+    border: 1.5px solid currentColor;
+    border-radius: 3px;
+    vertical-align: -2px;
+    margin-right: 7px;
+  }
+  .calendar-icon::before {
+    content: "";
+    position: absolute;
+    inset: 3px 0 auto;
+    border-top: 1.5px solid currentColor;
+  }
+  .report-bar {
+    background: #edf5ff;
+    border-bottom: 1px solid #d5e5fb;
+    flex-wrap: wrap;
+    padding: 8px 24px;
+  }
+  .report-state { color: #174987; font-weight: 700; }
+  #fileStatusText { overflow-wrap: anywhere; min-width: 0; }
+  #latestReportButton { margin-left: auto; }
+  #historyDialog {
+    margin: auto;
+    width: min(460px, calc(100vw - 24px));
+    max-height: calc(100dvh - 24px);
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+    background: #fff;
+    color: var(--text-primary);
+    box-shadow: 0 22px 65px #0f172a40;
+  }
+  #historyDialog::backdrop { background: #101c30a0; }
+  .history-heading, .calendar-nav { justify-content: space-between; }
+  .history-heading h2 { font-size: 20px; }
+  .history-heading button, .calendar-nav button { background: #f0f4fa; color: #213854; }
+  .calendar-nav { margin: 18px 0 9px; }
+  #calendarMonth { font-size: 15px; }
+  #historyHint { color: var(--text-secondary); margin-top: 4px; }
+  .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+  .calendar-grid > * { text-align: center; }
+  .calendar-week { color: var(--text-secondary); font-size: 11px; font-weight: 700; padding: 5px 0; }
+  .calendar-day {
+    position: relative;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    padding: 7px 0 10px;
+    font: inherit;
+    color: var(--text-secondary);
+  }
+  button.calendar-day { color: #123f7a; background: #e8f1ff; cursor: pointer; font-weight: 700; }
+  button.calendar-day::after {
+    content: "";
+    width: 4px;
+    height: 4px;
+    background: currentColor;
+    border-radius: 50%;
+    position: absolute;
+    bottom: 4px;
+    left: calc(50% - 2px);
+  }
+  button.calendar-day:hover { border-color: #2863a9; }
+  button.calendar-day[aria-pressed="true"] { background: #174987; color: #fff; }
+  .history-reports { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 14px; }
+  .history-reports h3 { font-size: 14px; margin-bottom: 8px; }
+  .history-reports p { color: var(--text-secondary); }
+  #historyEntries { display: grid; gap: 6px; }
+  .history-entry {
+    text-align: left;
+    background: #f7f9fc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 10px;
+    cursor: pointer;
+    color: inherit;
+    font: inherit;
+    overflow-wrap: anywhere;
+  }
+  .history-entry:hover, .history-entry[aria-current="true"] { border-color: #2863a9; }
+  .history-entry strong, .history-entry span { display: block; }
+  .history-entry span { color: var(--text-secondary); font-size: 12px; }
+  button:focus-visible { outline: 2px solid #2877d5; outline-offset: 2px; }
+  #msgBanner { overflow-wrap: anywhere; gap: 12px; }
+
+  /* Filter & Navigation Bar */
+  .controls-bar {
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .filters-group {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .filter-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .filter-item label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    letter-spacing: 0.4px;
+  }
+  .filter-item select, .search-input {
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--text-primary);
+    font-size: 12px;
+    min-width: 145px;
+    outline: none;
+  }
+  .filter-item select:focus, .search-input:focus {
+    border-color: var(--accent-green);
+  }
+
+  /* View Toggle Tabs */
+  .nav-tabs {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+  }
+  .nav-tab {
+    background: none;
+    border: none;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    padding: 6px 2px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  .nav-tab:hover { color: var(--text-primary); }
+  .nav-tab.active {
+    color: var(--text-primary);
+    border-bottom-color: var(--accent-green);
+  }
+
+  /* Status Summary Bar */
+  .summary-strip {
+    background: var(--bg-subbar);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 24px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .summary-strip strong { color: var(--text-primary); }
+
+  /* Quick Pills & Search Strip */
+  .quick-bar {
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .quick-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .search-input { min-width: 220px; }
+  .partner-count {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin: 0 4px;
+  }
+  .pill {
+    background: #fff;
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    padding: 5px 11px;
+    border-radius: 16px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .pill:hover { background: #f1f5f9; }
+  .pill.active {
+    background: var(--pill-active-bg);
+    color: var(--pill-active-text);
+    border-color: var(--pill-active-bg);
+    font-weight: 600;
+  }
+  .btn-export {
+    background: #fff;
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text-primary);
+  }
+  .btn-export:hover { background: #f1f5f9; }
+
+  /* Main Container */
+  .main-container {
+    padding: 0 24px 32px 24px;
+  }
+
+  /* Empty State Dropzone */
+  .empty-state {
+    background: #fff;
+    border: 2px dashed #cbd5e1;
+    border-radius: 12px;
+    padding: 64px 24px;
+    text-align: center;
+    margin-top: 12px;
+    transition: all 0.2s;
+  }
+  .empty-state.dragover {
+    border-color: var(--accent-green);
+    background: #f0fdf4;
+  }
+  .empty-state h2 {
+    font-size: 18px;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+  }
+  .empty-state p {
+    color: var(--text-secondary);
+    max-width: 520px;
+    margin: 0 auto 20px auto;
+    font-size: 13px;
+  }
+
+  /* Table Card */
+  .table-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .table-wrapper { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+  th {
+    background: #f8fafc;
+    color: var(--text-secondary);
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+  th:hover { color: var(--text-primary); background: #f1f5f9; }
+  td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+  }
+  tbody tr {
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  tbody tr:hover { background: #f8fafc; }
+
+  /* Cell Styling */
+  .partner-name {
+    font-weight: 700;
+    color: var(--text-primary);
+    font-size: 12.5px;
+    display: block;
+  }
+  .partner-meta {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+    display: block;
+  }
+  .segment-badge {
+    font-weight: 600;
+    color: var(--text-secondary);
+    font-size: 12px;
+  }
+
+  /* PRV Tier Badges */
+  .tier-group {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+  .tier-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    min-width: 24px;
+  }
+  .tier-P { background: #1e293b; color: #f8fafc; }
+  .tier-G { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+  .tier-S { background: #e2e8f0; color: #334155; }
+  .tier-B { background: #dbeafe; color: #1d4ed8; }
+  .tier-N { background: #f8fafc; color: #cbd5e1; border: 1px dashed #cbd5e1; }
+
+  /* Missing Category Badges */
+  .cat-badges {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .cat-pill {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .cat-C { background: #ffedd5; color: #c2410c; border: 1px solid #fed7aa; }
+  .cat-HC { background: #fce7f3; color: #be185d; border: 1px solid #fbcfe8; }
+  .cat-NW { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+  .cat-NONE { background: #dcfce7; color: #15803d; }
+
+  /* BP Via You Badge */
+  .bp-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .bp-yes { background: #dcfce7; color: #15803d; }
+  .bp-no { background: #fef3c7; color: #b45309; }
+
+  /* Date & Dormancy Styling */
+  .date-main { font-weight: 600; color: var(--text-primary); font-size: 12px; display: block; }
+  .date-sub { font-size: 11px; color: var(--text-secondary); display: block; margin-top: 2px; }
+  .badge-new {
+    display: inline-block;
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 3px;
+    margin-top: 3px;
+    text-transform: uppercase;
+  }
+  .dormant-warn { color: #d97706; font-weight: 600; }
+
+  /* Action Tag */
+  .action-tag {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .act-winback { background: #fee2e2; color: #991b1b; }
+  .act-onboard { background: #dbeafe; color: #1e40af; }
+  .act-cross { background: #f3e8ff; color: #6b21a8; }
+  .act-retain { background: #dcfce7; color: #166534; }
+
+  /* Pagination */
+  .pagination-bar {
+    padding: 10px 16px;
+    background: #f8fafc;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .page-controls { display: flex; align-items: center; gap: 8px; }
+  .page-btn {
+    background: #fff;
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Scorecard / Analytics Grid */
+  .analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .kpi-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+  }
+  .kpi-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+  .kpi-val {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 6px 0 4px 0;
+  }
+  .kpi-sub { font-size: 12px; color: var(--text-secondary); }
+
+  .charts-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .chart-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 20px;
+  }
+  .chart-card h3 {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    color: var(--text-primary);
+  }
+  .bar-row { margin-bottom: 10px; }
+  .bar-label-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+  .bar-track {
+    background: #f1f5f9;
+    height: 10px;
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    background: var(--accent-green);
+    height: 100%;
+    border-radius: 5px;
+    transition: width 0.3s ease;
+  }
+
+  /* Slide-Over Partner Card Drawer */
+  .drawer-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    display: none;
+    justify-content: flex-end;
+    z-index: 1000;
+  }
+  .drawer-overlay.open { display: flex; }
+  .drawer-panel {
+    background: #fff;
+    width: 100%;
+    max-width: 640px;
+    height: 100%;
+    overflow-y: auto;
+    padding: 24px 28px;
+    box-shadow: -4px 0 24px rgba(0,0,0,0.15);
+  }
+  .drawer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+  }
+  .drawer-title { font-size: 18px; font-weight: 700; color: var(--text-primary); }
+  .drawer-subtitle { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+  .btn-close {
+    background: #f1f5f9;
+    border: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+    color: var(--text-secondary);
+  }
+  .drawer-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 22px;
+  }
+  .dkpi-label { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-secondary); }
+  .dkpi-val { font-size: 14px; font-weight: 700; margin-top: 4px; }
+  .dkpi-sub { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+
+  .drawer-section { margin-bottom: 22px; }
+  .drawer-section h4 {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: var(--text-primary);
+  }
+  .mini-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    border: 1px solid var(--border);
+  }
+  .mini-table th {
+    background: #f8fafc;
+    padding: 8px 10px;
+    font-size: 10px;
+  }
+  .mini-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .recommendation-box {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-left: 4px solid var(--accent-green);
+    padding: 14px 16px;
+    border-radius: 6px;
+  }
+  .recommendation-box h5 { font-size: 13px; font-weight: 700; color: #166534; margin-bottom: 4px; }
+  .recommendation-box p { font-size: 12px; color: #15803d; }
+
+  .msg-banner {
+    background: #fef2f2;
+    border-bottom: 1px solid #fecaca;
+    color: #991b1b;
+    padding: 8px 24px;
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  @media (max-width: 700px) {
+    .charts-row { grid-template-columns: minmax(0, 1fr); }
+    .nav-tabs { flex-wrap: wrap; gap: 6px 16px; }
+    .drawer-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+  <header class="top-header">
+    <div class="brand">
+      <img src="data:image/png;base64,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" width="379" height="76" alt="Ingram Micro">
+      <div>
+        <h1>HPE Partner Analyzer</h1>
+        <p>Analiza partnerów i aktywności zakupowej</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <input type="file" id="csvFileInput" accept=".csv,.txt,.tsv" hidden>
+      <button type="button" class="btn-history" id="historyButton" aria-haspopup="dialog">
+        <span class="calendar-icon" aria-hidden="true"></span>Kalendarz importów
+      </button>
+      <button type="button" class="btn-upload" onclick="document.getElementById('csvFileInput').click()">Wczytaj CSV</button>
+    </div>
+  </header>
+
+  <div class="report-bar hidden" id="reportBar">
+    <strong class="report-state" id="reportState"></strong>
+    <span id="fileStatusText" role="status"></span>
+    <button type="button" id="latestReportButton" class="btn-export hidden">Otwórz najnowszy raport</button>
+  </div>
+
+  <dialog id="historyDialog" aria-labelledby="historyTitle" aria-describedby="historyHint">
+    <div class="history-heading">
+      <h2 id="historyTitle">Kalendarz importów</h2>
+      <button type="button" aria-label="Zamknij kalendarz" onclick="document.getElementById('historyDialog').close()">✕</button>
+    </div>
+    <p id="historyHint">Zaznaczone dni zawierają raporty. Daty importów są podane w czasie polskim.</p>
+    <div class="calendar-nav">
+      <button type="button" id="calendarPrevious" aria-label="Poprzedni miesiąc">‹</button>
+      <h3 id="calendarMonth" aria-live="polite"></h3>
+      <button type="button" id="calendarNext" aria-label="Następny miesiąc">›</button>
+    </div>
+    <div class="calendar-grid" id="calendarGrid" aria-label="Dni miesiąca"></div>
+    <section class="history-reports" aria-labelledby="calendarSelection">
+      <h3 id="calendarSelection" aria-live="polite"></h3>
+      <div id="historyEntries"></div>
+      <p id="historyEmpty"></p>
+    </section>
+  </dialog>
+
+  <!-- Inline Message Box (zamiast alert) -->
+  <div id="msgBanner" class="msg-banner hidden">
+    <span id="msgBannerText"></span>
+    <button type="button" onclick="document.getElementById('msgBanner').classList.add('hidden')" style="background:none; border:none; font-weight:bold; cursor:pointer; color:#991b1b;">✕</button>
+  </div>
+
+  <!-- Filters & View Navigation -->
+  <section class="controls-bar hidden" id="filtersPanel">
+    <div class="filters-group">
+      <div class="filter-item">
+        <label for="filterSegment">Segment partnera</label>
+        <select id="filterSegment" onchange="applyFilters()">
+          <option value="ALL">Wszystkie segmenty</option>
+        </select>
+      </div>
+      <div class="filter-item">
+        <label for="filterTier">Poziom PRV</label>
+        <select id="filterTier" onchange="applyFilters()">
+          <option value="ALL">Wszystkie poziomy</option>
+          <option value="P">Platinum (P)</option>
+          <option value="G">Gold (G)</option>
+          <option value="S">Silver (S)</option>
+          <option value="B">Business / BP (B)</option>
+          <option value="NONE">No Tier / Unassigned</option>
+        </select>
+      </div>
+      <div class="filter-item">
+        <label for="filterNoPurchaseCat">Brak zakupów w kategorii</label>
+        <select id="filterNoPurchaseCat" onchange="applyFilters()">
+          <option value="ALL">Wszystkie kategorie</option>
+          <option value="Compute">Brak Compute</option>
+          <option value="Hybrid Cloud">Brak Hybrid Cloud</option>
+          <option value="Networking">Brak Networking</option>
+          <option value="ALL_THREE">Brak wszystkich 3 (C, HC, NW)</option>
+        </select>
+      </div>
+      <div class="filter-item">
+        <label for="filterCity">Miasto</label>
+        <select id="filterCity" onchange="applyFilters()">
+          <option value="ALL">Wszystkie miasta</option>
+        </select>
+      </div>
+      <div class="filter-item">
+        <label for="filterBp">BP via you</label>
+        <select id="filterBp" onchange="applyFilters()">
+          <option value="ALL">Wszystkie</option>
+          <option value="YES">Tak</option>
+          <option value="NO">Nie / brak danych</option>
+        </select>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Widoki analizy">
+      <button type="button" class="nav-tab active" data-view="scorecard" aria-pressed="true" onclick="switchView('scorecard')">Przegląd</button>
+      <button type="button" class="nav-tab" data-view="partners" aria-pressed="false" onclick="switchView('partners')">Partnerzy</button>
+      <button type="button" class="nav-tab" data-view="crosssell" aria-pressed="false" onclick="switchView('crosssell')">Cross-sell</button>
+      <button type="button" class="nav-tab" data-view="activation" aria-pressed="false" onclick="switchView('activation')">Aktywacja</button>
+    </nav>
+  </section>
+
+  <!-- Context Strip -->
+  <div class="summary-strip">
+    <div id="contextSummary">Wgraj plik CSV z eksportu HPE, aby rozpocząć analizę partnerów.</div>
+    <div>Poziomy PRV: <strong>P</strong> = Platinum · <strong>G</strong> = Gold · <strong>S</strong> = Silver · <strong>B</strong> = Business / BP</div>
+  </div>
+
+  <!-- Quick Filter Pills & Search -->
+  <section class="quick-bar hidden" id="quickBar">
+    <div class="quick-left">
+      <input type="text" id="searchInput" class="search-input" aria-label="Szukaj partnera, PPID lub miasta" placeholder="Szukaj partnera, PPID lub miasta…" oninput="applyFilters()">
+      <span class="partner-count" id="visibleCountLabel">0 partners</span>
+      <button type="button" class="pill active" data-pill="ALL" onclick="setPill('ALL')">Wszyscy (<span id="cnt-ALL">0</span>)</button>
+      <button type="button" class="pill" data-pill="ACTIVE" onclick="setPill('ACTIVE')">Zakup ≤12 mies. (<span id="cnt-ACTIVE">0</span>)</button>
+      <button type="button" class="pill" data-pill="NEW" onclick="setPill('NEW')">Nowi ≤12 mies. (<span id="cnt-NEW">0</span>)</button>
+      <button type="button" class="pill" data-pill="LAPSED" onclick="setPill('LAPSED')">Bez zakupu od >12 mies. (<span id="cnt-LAPSED">0</span>)</button>
+      <button type="button" class="pill" data-pill="DORMANT" onclick="setPill('DORMANT')">Bez zakupu od ≥90 dni (<span id="cnt-DORMANT">0</span>)</button>
+      <button type="button" class="pill" data-pill="BPVIA" onclick="setPill('BPVIA')">BP via you (<span id="cnt-BPVIA">0</span>)</button>
+      <button type="button" class="pill" data-pill="NEVER" onclick="setPill('NEVER')">Nigdy nie kupili (<span id="cnt-NEVER">0</span>)</button>
+    </div>
+    <div>
+      <button type="button" class="btn-export" id="resetFiltersButton">Wyczyść filtry</button>
+      <button type="button" class="btn-export" onclick="exportFilteredCSV()">Eksportuj CSV</button>
+    </div>
+  </section>
+
+  <!-- Main Content Area -->
+  <main class="main-container">
+
+    <!-- EMPTY STATE (Przed wgraniem CSV) -->
+    <div id="emptyStateBox" class="empty-state">
+      <h2>Wgraj plik CSV z listą partnerów HPE</h2>
+      <p>Wybierz plik z dysku lub przeciągnij go do tego okna. Wcześniejsze importy otworzysz z kalendarza.</p>
+      <button type="button" class="btn-upload" onclick="document.getElementById('csvFileInput').click()">Wybierz plik CSV z dysku</button>
+    </div>
+
+    <!-- VIEW: SCORECARD -->
+    <div id="view-scorecard" class="hidden">
+      <div class="analytics-grid" id="kpiGrid"></div>
+      <div class="charts-row">
+        <div class="chart-card">
+          <h3>Partnerzy według segmentu</h3>
+          <div id="chartSegment"></div>
+        </div>
+        <div class="chart-card">
+          <h3>Luki zakupowe według kategorii</h3>
+          <div id="chartMissingCats"></div>
+        </div>
+        <div class="chart-card">
+          <h3>10 miast z największą liczbą partnerów</h3>
+          <div id="chartCities"></div>
+        </div>
+        <div class="chart-card">
+          <h3>Czas od ostatniego zakupu HPE</h3>
+          <div id="chartDormancy"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW: PARTNERS / CROSS-SELL / ACTIVATION TABLE -->
+    <div id="view-table" class="table-card hidden">
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th onclick="sortBy('partner')">Partner / PPID / City ↕</th>
+              <th onclick="sortBy('segment')">Segment ↕</th>
+              <th onclick="sortBy('prvRaw')">PRV Tier C/HC/NW ↕</th>
+              <th onclick="sortBy('bpViaYou')">BP via you ↕</th>
+              <th onclick="sortBy('registered')">Registered / 1st Purchase ↕</th>
+              <th onclick="sortBy('lastPurchase')">Last HPE Purchase (any) ↕</th>
+              <th onclick="sortBy('noPurchaseCategoriesRaw')">No HPE Purchase In ↕</th>
+              <th>PRV C·HC·NW</th>
+              <th>Recommended Action</th>
+            </tr>
+          </thead>
+          <tbody id="partnersTableBody"></tbody>
+        </table>
+      </div>
+      <div class="pagination-bar">
+        <div class="page-controls">
+          <button type="button" class="page-btn" id="btnPrevPage" onclick="changePage(-1)">← Previous</button>
+          <span id="pageIndicator">Page 1 of 1</span>
+          <button type="button" class="page-btn" id="btnNextPage" onclick="changePage(1)">Next →</button>
+          <select id="pageSizeSelect" onchange="changePageSize()" style="height:26px; border:1px solid #cbd5e1; border-radius:4px; padding:0 6px;">
+            <option value="25">25</option>
+            <option value="50" selected>50</option>
+            <option value="100">100</option>
+          </select>
+          <span>per page · kliknij wiersz, aby otworzyć kartę partnera</span>
+        </div>
+        <div id="footerSummary"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Slide-Over Partner Card Drawer -->
+  <div class="drawer-overlay" id="partnerDrawer" onclick="closeDrawer()">
+    <div class="drawer-panel" onclick="event.stopPropagation()">
+      <div class="drawer-header">
+        <div>
+          <div class="drawer-title" id="d-name">PARTNER NAME</div>
+          <div class="drawer-subtitle" id="d-meta">PPID · SEGMENT · CITY</div>
+        </div>
+        <button type="button" class="btn-close" onclick="closeDrawer()">✕</button>
+      </div>
+
+      <div class="drawer-kpis">
+        <div>
+          <div class="dkpi-label">BP Via You</div>
+          <div class="dkpi-val" id="d-bp">—</div>
+          <div class="dkpi-sub">Status rejestracji</div>
+        </div>
+        <div>
+          <div class="dkpi-label">Last HPE Purchase</div>
+          <div class="dkpi-val" id="d-last">—</div>
+          <div class="dkpi-sub" id="d-days-ago">—</div>
+        </div>
+        <div>
+          <div class="dkpi-label">Registered / 1st</div>
+          <div class="dkpi-val" id="d-reg">—</div>
+          <div class="dkpi-sub">Data startu</div>
+        </div>
+        <div>
+          <div class="dkpi-label">PRV Tier C/HC/NW</div>
+          <div class="dkpi-val" id="d-prv">—</div>
+          <div class="dkpi-sub">Poziomy programu</div>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <h4>Analiza Cross-sell — Status kategorii (Compute / Hybrid Cloud / Networking)</h4>
+        <table class="mini-table">
+          <thead>
+            <tr>
+              <th>Linia Biznesowa</th>
+              <th>PRV Tier</th>
+              <th>Status zakupowy (No HPE purchase in)</th>
+              <th>Potencjał</th>
+            </tr>
+          </thead>
+          <tbody id="d-prv-table"></tbody>
+        </table>
+      </div>
+
+      <div class="drawer-section">
+        <h4>Rekomendowana akcja sprzedażowa (Next Best Action)</h4>
+        <div class="recommendation-box" id="d-rec-box">
+          <h5 id="d-rec-title">Analiza...</h5>
+          <p id="d-rec-desc">Szczegóły...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  var allPartners = [];
+  var filteredPartners = [];
+  var activeView = 'scorecard';
+  var activePill = 'ALL';
+  var sortCol = 'partner';
+  var sortAsc = true;
+  var currentPage = 1;
+  var pageSize = 50;
+
+  function showMessage(text) {
+    var banner = document.getElementById('msgBanner');
+    var label = document.getElementById('msgBannerText');
+    label.textContent = text;
+    banner.classList.remove('hidden');
+  }
+
+  // Bezpieczne dzielenie tekstu na linie bez problematycznych wyrażeń regularnych
+  function splitLinesSafe(text) {
+    var normalized = text.split('\r\n').join('\n').split('\r').join('\n');
+    var rawLines = normalized.split('\n');
+    var result = [];
+    for (var i = 0; i < rawLines.length; i++) {
+      if (rawLines[i].trim().length > 0) {
+        result.push(rawLines[i]);
+      }
+    }
+    return result;
+  }
+
+  // Zliczanie wystąpień znaku bez RegExp
+  function countChar(str, ch) {
+    var count = 0;
+    for (var i = 0; i < str.length; i++) {
+      if (str.charAt(i) === ch) count++;
+    }
+    return count;
+  }
+
+  // Naprawa podwójnie zakodowanych polskich znaków UTF-8
+  function fixMojibake(str) {
+    if (!str) return '';
+    try {
+      var hasMojibake = false;
+      for (var i = 0; i < str.length - 1; i++) {
+        var c1 = str.charCodeAt(i);
+        var c2 = str.charCodeAt(i + 1);
+        if (c1 >= 194 && c1 <= 197 && c2 >= 128 && c2 <= 191) {
+          hasMojibake = true;
+          break;
+        }
+      }
+      if (hasMojibake && typeof TextDecoder !== 'undefined') {
+        var bytes = new Uint8Array(str.length);
+        for (var j = 0; j < str.length; j++) {
+          bytes[j] = str.charCodeAt(j) & 255;
+        }
+        return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+      }
+    } catch (e) {}
+    return str;
+  }
+
+  // Parser wiersza CSV zgodny ze standardem RFC 4180
+  function splitCsvRow(row, sep) {
+    var res = [];
+    var cur = '';
+    var inQuotes = false;
+    for (var i = 0; i < row.length; i++) {
+      var ch = row.charAt(i);
+      if (ch === '"') {
+        if (inQuotes && row.charAt(i + 1) === '"') {
+          cur += '"';
+          i++;
+        } else {
+          inQuotes = !inQuotes;
+        }
+      } else if (ch === sep && !inQuotes) {
+        res.push(cur.trim());
+        cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    res.push(cur.trim());
+    return res;
+  }
+
+  function parseCSV(rawText, importDay) {
+    var referenceDay = Date.parse(importDay + 'T00:00:00Z');
+    var text = rawText.trim();
+    if (text.charCodeAt(0) === 0xFEFF) {
+      text = text.slice(1);
+    }
+    text = fixMojibake(text);
+    var lines = splitLinesSafe(text);
+    if (lines.length < 2) return [];
+
+    // Wykryj separator z nagłówka bez użycia new RegExp
+    var headerLine = lines[0];
+    var sepCandidates = [',', ';', '\t'];
+    var sep = ',';
+    var maxCount = -1;
+    for (var sIdx = 0; sIdx < sepCandidates.length; sIdx++) {
+      var candidate = sepCandidates[sIdx];
+      var c = countChar(headerLine, candidate);
+      if (c > maxCount) {
+        maxCount = c;
+        sep = candidate;
+      }
+    }
+
+    var headers = splitCsvRow(headerLine, sep).map(function(h) {
+      return h.toLowerCase().trim();
+    });
+
+    function findIdx(keywords) {
+      for (var hIdx = 0; hIdx < headers.length; hIdx++) {
+        for (var kIdx = 0; kIdx < keywords.length; kIdx++) {
+          if (headers[hIdx].indexOf(keywords[kIdx]) !== -1) {
+            return hIdx;
+          }
+        }
+      }
+      return -1;
+    }
+
+    var idxPartner = findIdx(['partner']);
+    var idxPpid = findIdx(['ppid']);
+    var idxSegment = findIdx(['segment']);
+    var idxPrv = findIdx(['prv', 'tier']);
+    var idxNoPurch = findIdx(['no hpe purchase', 'no purchase']);
+    var idxLastPurch = findIdx(['last hpe purchase', 'last purchase']);
+    var idxReg = findIdx(['registered', '1st purchase']);
+    var idxBp = findIdx(['bp via', 'via you']);
+    var idxCity = findIdx(['city', 'miasto']);
+    if (idxPartner < 0 && idxPpid < 0) return [];
+
+    var records = [];
+    for (var i = 1; i < lines.length; i++) {
+      var line = lines[i].trim();
+      if (!line) continue;
+
+      var cols = splitCsvRow(line, sep);
+
+      // Obsługa eksportów HPE, w których cały wiersz jest owinięty w zewnętrzne cudzysłowy
+      if (cols.length === 1 && line.charAt(0) === '"' && line.charAt(line.length - 1) === '"') {
+        var unwrapped = line.slice(1, -1).split('""').join('"');
+        cols = splitCsvRow(unwrapped, sep);
+      }
+
+      if (cols.length < 2 || (!cols[idxPartner] && !cols[idxPpid])) continue;
+
+      var partner = (idxPartner >= 0 ? cols[idxPartner] : cols[0]) || 'Unknown Partner';
+      var ppid = (idxPpid >= 0 ? cols[idxPpid] : '') || '—';
+      var segment = ((idxSegment >= 0 ? cols[idxSegment] : '') || 'Other').toUpperCase();
+      var prvRaw = (idxPrv >= 0 ? cols[idxPrv] : '-/-/-') || '-/-/-';
+      var noPurchRaw = (idxNoPurch >= 0 ? cols[idxNoPurch] : '') || '';
+      var lastPurchRaw = (idxLastPurch >= 0 ? cols[idxLastPurch] : '') || '';
+      var regRaw = (idxReg >= 0 ? cols[idxReg] : '') || '';
+      var bpRaw = (idxBp >= 0 ? cols[idxBp] : '') || '';
+      var cityRaw = (idxCity >= 0 ? cols[idxCity] : '') || '';
+
+      var tiers = parsePrvTiers(prvRaw);
+      var missingCats = parseMissingCategories(noPurchRaw);
+      var daysSinceLast = parseDaysSinceDate(lastPurchRaw, referenceDay);
+      var neverBought = isNever(lastPurchRaw);
+      var bpViaYou = parseBpViaYou(bpRaw);
+      var isNew = checkIsNew(regRaw, referenceDay);
+      var city = cityRaw ? cityRaw.trim().toUpperCase() : 'BRAK MIASTA';
+
+      var rec = {
+        id: i,
+        partner: partner,
+        ppid: ppid,
+        segment: segment,
+        prvRaw: prvRaw,
+        tierC: tiers.C,
+        tierHC: tiers.HC,
+        tierNW: tiers.NW,
+        noPurchaseCategoriesRaw: noPurchRaw || 'Brak danych',
+        missingCompute: missingCats.C,
+        missingHC: missingCats.HC,
+        missingNW: missingCats.NW,
+        lastPurchase: lastPurchRaw || '—',
+        daysSinceLast: daysSinceLast,
+        neverBought: neverBought,
+        registered: regRaw || '—',
+        bpRaw: bpRaw,
+        bpViaYou: bpViaYou,
+        isNew: isNew,
+        city: city
+      };
+      rec.action = computeRecommendedAction(rec);
+      records.push(rec);
+    }
+    return records;
+  }
+
+  function parsePrvTiers(raw) {
+    var clean = (raw || '').split('|').join('/').split(',').join('/');
+    var parts = clean.split('/').map(function(s) { return s.trim().toUpperCase(); });
+    function mapCode(val) {
+      if (!val || val === '-' || val === 'NONE' || val === 'N/A' || val === '0') return 'N';
+      if (val.charAt(0) === 'P') return 'P';
+      if (val.charAt(0) === 'G') return 'G';
+      if (val.charAt(0) === 'S') return 'S';
+      if (val.charAt(0) === 'B') return 'B';
+      return 'N';
+    }
+    return {
+      C: mapCode(parts[0]),
+      HC: mapCode(parts[1]),
+      NW: mapCode(parts[2])
+    };
+  }
+
+  function parseMissingCategories(raw) {
+    var s = (raw || '').toLowerCase();
+    return {
+      C: s.indexOf('compute') !== -1,
+      HC: s.indexOf('hybrid cloud') !== -1 || s.indexOf('hc') !== -1,
+      NW: s.indexOf('networking') !== -1 || s.indexOf('nw') !== -1 || s.indexOf('aruba') !== -1
+    };
+  }
+
+  function parseDateFlexible(dateStr) {
+    if (!dateStr || dateStr === '-' || dateStr.toLowerCase() === 'never') return null;
+    var clean = dateStr.trim().split('/').join('-').split(' ').join('-');
+    var parts = clean.split('-');
+    if (parts.length === 3) {
+      var monMap = { jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11 };
+      var monKey = parts[1].toLowerCase().slice(0, 3);
+      if (monMap.hasOwnProperty(monKey)) {
+        var day = parseInt(parts[0], 10);
+        var year = parseInt(parts[2], 10);
+        if (!isNaN(day) && !isNaN(year)) {
+          if (year < 100) year += 2000;
+          return new Date(year, monMap[monKey], day);
+        }
+      }
+    }
+    if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+      return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    }
+    var d = new Date(dateStr);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function isNever(str) {
+    var s = (str || '').toLowerCase().trim();
+    return !s || s === 'never' || s === 'nigdy' || s === '-' || s === 'n/a';
+  }
+
+  function daysBetween(referenceDay, date) {
+    var calendarDay = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+    return (referenceDay - calendarDay) / 86400000;
+  }
+
+  function parseDaysSinceDate(dateStr, referenceDay) {
+    var date = parseDateFlexible(dateStr);
+    return date ? Math.max(0, daysBetween(referenceDay, date)) : 9999;
+  }
+
+  function checkIsNew(regStr, referenceDay) {
+    var date = parseDateFlexible(regStr);
+    if (!date) return false;
+    var days = daysBetween(referenceDay, date);
+    return days >= 0 && days <= 365;
+  }
+
+  function parseBpViaYou(raw) {
+    var s = (raw || '').toLowerCase().trim();
+    if (!s || s === 'no' || s === 'nie' || s === '0' || s === 'false' || s === '-') return false;
+    return true;
+  }
+
+  function tierFullName(code) {
+    var map = { P: 'Platinum', G: 'Gold', S: 'Silver', B: 'Business / BP', N: 'Brak / Unassigned' };
+    return map[code] || 'Brak';
+  }
+
+  function computeRecommendedAction(p) {
+    var missingList = [];
+    if (p.missingCompute) missingList.push('Compute');
+    if (p.missingHC) missingList.push('Hybrid Cloud');
+    if (p.missingNW) missingList.push('Networking');
+
+    if (p.neverBought) {
+      return {
+        type: 'act-onboard',
+        label: 'First-Order Activation',
+        title: 'Aktywacja pierwszego zamówienia HPE (Never bought)',
+        desc: 'Partner posiada status PRV (' + p.prvRaw + '), ale nie odnotowano jeszcze żadnego zakupu HPE. Brak zakupów w: ' + (missingList.join(', ') || 'wszystkich liniach') + '. Zaproponuj wsparcie przy pierwszym projekcie lub wycenie.'
+      };
+    }
+    if (p.daysSinceLast >= 180) {
+      return {
+        type: 'act-winback',
+        label: 'Win-Back (' + p.daysSinceLast + 'd)',
+        title: 'Reaktywacja uśpionego partnera (ostatni zakup: ' + p.lastPurchase + ')',
+        desc: 'Od ostatniego zakupu minęło ' + p.daysSinceLast + ' dni. Partner nie kupował ostatnio w obszarach: ' + (missingList.join(', ') || '—') + '. Skontaktuj się z partnerem, aby odzyskać aktywność.'
+      };
+    }
+    if (missingList.length > 0 && missingList.length < 3) {
+      return {
+        type: 'act-cross',
+        label: 'Cross-sell: ' + missingList.join(' + '),
+        title: 'Szansa Cross-sell w kategoriach: ' + missingList.join(', '),
+        desc: 'Partner jest aktywny zakupowo (ostatni zakup: ' + p.lastPurchase + '), ale w ciągu ostatnich 12M nie kupował w liniach: ' + missingList.join(', ') + '. Wykorzystaj jego status PRV (' + p.prvRaw + ') do dosprzedaży brakujących rozwiązań.'
+      };
+    }
+    return {
+      type: 'act-retain',
+      label: 'Active / Broaden',
+      title: 'Utrzymanie i poszerzanie współpracy',
+      desc: 'Aktywny partner (ostatni zakup: ' + p.lastPurchase + '). Kontynuuj wsparcie projektowe i rozwijaj wolumen we wszystkich liniach produktowych.'
+    };
+  }
+
+  function getUniqueSorted(arr) {
+    var map = {};
+    var res = [];
+    for (var i = 0; i < arr.length; i++) {
+      if (!map[arr[i]]) {
+        map[arr[i]] = true;
+        res.push(arr[i]);
+      }
+    }
+    return res.sort();
+  }
+
+  function populateFilterOptions() {
+    var segments = getUniqueSorted(allPartners.map(function(p) { return p.segment; }));
+    var cities = getUniqueSorted(allPartners.map(function(p) { return p.city; }));
+
+    document.getElementById('filterSegment').innerHTML = '<option value="ALL">Wszystkie segmenty</option>' +
+      segments.map(function(s) { return '<option value="' + escapeHtml(s) + '">' + escapeHtml(s) + '</option>'; }).join('');
+
+    document.getElementById('filterCity').innerHTML = '<option value="ALL">Wszystkie miasta</option>' +
+      cities.map(function(c) { return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>'; }).join('');
+  }
+
+  function setPill(pill) {
+    activePill = pill;
+    var pills = document.querySelectorAll('.pill');
+    for (var i = 0; i < pills.length; i++) {
+      pills[i].classList.toggle('active', pills[i].getAttribute('data-pill') === pill);
+    }
+    currentPage = 1;
+    applyFilters();
+  }
+
+  function switchView(view) {
+    activeView = view;
+    var tabs = document.querySelectorAll('.nav-tab');
+    for (var i = 0; i < tabs.length; i++) {
+      var selected = tabs[i].dataset.view === view;
+      tabs[i].classList.toggle('active', selected);
+      tabs[i].setAttribute('aria-pressed', String(selected));
+    }
+
+    if (allPartners.length === 0) return;
+
+    var viewScorecard = document.getElementById('view-scorecard');
+    var viewTable = document.getElementById('view-table');
+    var ctx = document.getElementById('contextSummary');
+
+    if (view === 'scorecard') {
+      viewScorecard.classList.remove('hidden');
+      viewTable.classList.add('hidden');
+      ctx.textContent = 'Podsumowanie partnerów, aktywności zakupowej i luk w kategoriach.';
+    } else {
+      viewScorecard.classList.add('hidden');
+      viewTable.classList.remove('hidden');
+      var descMap = {
+        partners: 'Lista partnerów z poziomami PRV i historią zakupów.',
+        crosssell: 'Partnerzy z historią zakupów i luką w jednej lub dwóch kategoriach.',
+        activation: 'Partnerzy, którzy nigdy nie kupili HPE lub nie kupowali od co najmniej 90 dni.'
+      };
+      ctx.textContent = descMap[view];
+    }
+    currentPage = 1;
+    applyFilters();
+  }
+
+  function applyFilters() {
+    if (allPartners.length === 0) return;
+
+    var seg = document.getElementById('filterSegment').value;
+    var tier = document.getElementById('filterTier').value;
+    var noCat = document.getElementById('filterNoPurchaseCat').value;
+    var city = document.getElementById('filterCity').value;
+    var bp = document.getElementById('filterBp').value;
+    var search = document.getElementById('searchInput').value.toLowerCase().trim();
+
+    var baseFiltered = allPartners.filter(function(p) {
+      if (seg !== 'ALL' && p.segment !== seg) return false;
+      if (city !== 'ALL' && p.city !== city) return false;
+      if (bp === 'YES' && !p.bpViaYou) return false;
+      if (bp === 'NO' && p.bpViaYou) return false;
+
+      if (tier !== 'ALL') {
+        var tiers = [p.tierC, p.tierHC, p.tierNW];
+        if (tier === 'NONE') {
+          if (tiers.some(function(t) { return t !== 'N'; })) return false;
+        } else if (tiers.indexOf(tier) === -1) {
+          return false;
+        }
+      }
+
+      if (noCat !== 'ALL') {
+        if (noCat === 'Compute' && !p.missingCompute) return false;
+        if (noCat === 'Hybrid Cloud' && !p.missingHC) return false;
+        if (noCat === 'Networking' && !p.missingNW) return false;
+        if (noCat === 'ALL_THREE' && !(p.missingCompute && p.missingHC && p.missingNW)) return false;
+      }
+
+      if (search) {
+        var hay = (p.partner + ' ' + p.ppid + ' ' + p.city + ' ' + p.segment + ' ' + p.prvRaw + ' ' + p.noPurchaseCategoriesRaw).toLowerCase();
+        if (hay.indexOf(search) === -1) return false;
+      }
+
+      if (activeView === 'crosssell') {
+        var missingCnt = (p.missingCompute ? 1 : 0) + (p.missingHC ? 1 : 0) + (p.missingNW ? 1 : 0);
+        if (p.neverBought || missingCnt === 0 || missingCnt === 3) return false;
+      }
+      if (activeView === 'activation') {
+        if (!p.neverBought && p.daysSinceLast < 90) return false;
+      }
+      return true;
+    });
+
+    document.getElementById('cnt-ALL').textContent = baseFiltered.length;
+    document.getElementById('cnt-ACTIVE').textContent = baseFiltered.filter(function(p) { return !p.neverBought && p.daysSinceLast <= 365; }).length;
+    document.getElementById('cnt-NEW').textContent = baseFiltered.filter(function(p) { return p.isNew; }).length;
+    document.getElementById('cnt-LAPSED').textContent = baseFiltered.filter(function(p) { return !p.neverBought && p.daysSinceLast > 365; }).length;
+    document.getElementById('cnt-DORMANT').textContent = baseFiltered.filter(function(p) { return !p.neverBought && p.daysSinceLast >= 90; }).length;
+    document.getElementById('cnt-BPVIA').textContent = baseFiltered.filter(function(p) { return p.bpViaYou; }).length;
+    document.getElementById('cnt-NEVER').textContent = baseFiltered.filter(function(p) { return p.neverBought; }).length;
+
+    filteredPartners = baseFiltered.filter(function(p) {
+      if (activePill === 'ACTIVE') return !p.neverBought && p.daysSinceLast <= 365;
+      if (activePill === 'NEW') return p.isNew;
+      if (activePill === 'LAPSED') return !p.neverBought && p.daysSinceLast > 365;
+      if (activePill === 'DORMANT') return !p.neverBought && p.daysSinceLast >= 90;
+      if (activePill === 'BPVIA') return p.bpViaYou;
+      if (activePill === 'NEVER') return p.neverBought;
+      return true;
+    });
+
+    sortData();
+    document.getElementById('visibleCountLabel').textContent = 'Liczba partnerów: ' + filteredPartners.length;
+
+    if (activeView === 'scorecard') {
+      renderScorecard();
+    } else {
+      renderTable();
+    }
+  }
+
+  function sortBy(col) {
+    if (sortCol === col) {
+      sortAsc = !sortAsc;
+    } else {
+      sortCol = col;
+      sortAsc = true;
+    }
+    sortData();
+    renderTable();
+  }
+
+  function sortData() {
+    filteredPartners.sort(function(a, b) {
+      var va = a[sortCol];
+      var vb = b[sortCol];
+      if (typeof va === 'string') va = va.toLowerCase();
+      if (typeof vb === 'string') vb = vb.toLowerCase();
+      if (va < vb) return sortAsc ? -1 : 1;
+      if (va > vb) return sortAsc ? 1 : -1;
+      return 0;
+    });
+  }
+
+  function renderMissingBadges(p) {
+    var badges = [];
+    if (p.missingCompute) badges.push('<span class="cat-pill cat-C">Compute</span>');
+    if (p.missingHC) badges.push('<span class="cat-pill cat-HC">Hybrid Cloud</span>');
+    if (p.missingNW) badges.push('<span class="cat-pill cat-NW">Networking</span>');
+    if (badges.length === 0) return '<span class="cat-pill cat-NONE">Kupuje wszystkie</span>';
+    return '<div class="cat-badges">' + badges.join('') + '</div>';
+  }
+
+  function renderTable() {
+    var tbody = document.getElementById('partnersTableBody');
+    var totalPages = Math.max(1, Math.ceil(filteredPartners.length / pageSize));
+    if (currentPage > totalPages) currentPage = totalPages;
+
+    var start = (currentPage - 1) * pageSize;
+    var slice = filteredPartners.slice(start, start + pageSize);
+
+    if (slice.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:32px; color:#64748b;">Brak partnerów spełniających wybrane kryteria filtrowania.</td></tr>';
+    } else {
+      tbody.innerHTML = slice.map(function(p) {
+        var lastLabel = p.neverBought
+          ? '<span class="dormant-warn">never</span>'
+          : '<span class="date-main">' + escapeHtml(p.lastPurchase) + '</span><span class="date-sub">' + p.daysSinceLast + ' dni przed importem</span>';
+
+        return '<tr onclick="openDrawer(' + p.id + ')">' +
+          '<td>' +
+            '<span class="partner-name">' + escapeHtml(p.partner) + '</span>' +
+            '<span class="partner-meta">' + escapeHtml(p.ppid) + ' · ' + escapeHtml(p.city) + '</span>' +
+          '</td>' +
+          '<td><span class="segment-badge">' + escapeHtml(p.segment) + '</span></td>' +
+          '<td><span style="font-size:11.5px; color:#475569; font-weight:600;">' + escapeHtml(p.prvRaw) + '</span></td>' +
+          '<td><span class="bp-badge ' + (p.bpViaYou ? 'bp-yes' : 'bp-no') + '">' + (p.bpViaYou ? escapeHtml(p.bpRaw) : 'Brak / Empty') + '</span></td>' +
+          '<td><span class="date-main">' + escapeHtml(p.registered) + '</span>' + (p.isNew ? '<span class="badge-new">NEW</span>' : '') + '</td>' +
+          '<td>' + lastLabel + '</td>' +
+          '<td>' + renderMissingBadges(p) + '</td>' +
+          '<td>' +
+            '<div class="tier-group">' +
+              '<span class="tier-chip tier-' + p.tierC + '" title="Compute: ' + tierFullName(p.tierC) + '">' + (p.tierC === 'N' ? '–' : p.tierC) + '</span>' +
+              '<span class="tier-chip tier-' + p.tierHC + '" title="Hybrid Cloud: ' + tierFullName(p.tierHC) + '">' + (p.tierHC === 'N' ? '–' : p.tierHC) + '</span>' +
+              '<span class="tier-chip tier-' + p.tierNW + '" title="Networking: ' + tierFullName(p.tierNW) + '">' + (p.tierNW === 'N' ? '–' : p.tierNW) + '</span>' +
+            '</div>' +
+          '</td>' +
+          '<td><span class="action-tag ' + p.action.type + '">' + escapeHtml(p.action.label) + '</span></td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    document.getElementById('pageIndicator').textContent = 'Page ' + currentPage + ' of ' + totalPages;
+    document.getElementById('btnPrevPage').disabled = currentPage <= 1;
+    document.getElementById('btnNextPage').disabled = currentPage >= totalPages;
+
+    var neverCount = filteredPartners.filter(function(p) { return p.neverBought; }).length;
+    document.getElementById('footerSummary').textContent = 'Never bought: ' + neverCount + ' z ' + filteredPartners.length + ' | Active buyers: ' + (filteredPartners.length - neverCount);
+  }
+
+  function changePage(delta) {
+    currentPage += delta;
+    renderTable();
+  }
+
+  function changePageSize() {
+    pageSize = parseInt(document.getElementById('pageSizeSelect').value, 10);
+    currentPage = 1;
+    renderTable();
+  }
+
+  function renderScorecard() {
+    var total = filteredPartners.length;
+    var activeBuyers = filteredPartners.filter(function(p) { return !p.neverBought; }).length;
+    var neverBought = filteredPartners.filter(function(p) { return p.neverBought; }).length;
+    var crossSellReady = filteredPartners.filter(function(p) {
+      var m = (p.missingCompute ? 1 : 0) + (p.missingHC ? 1 : 0) + (p.missingNW ? 1 : 0);
+      return !p.neverBought && m > 0 && m < 3;
+    }).length;
+    var missingNW = filteredPartners.filter(function(p) { return p.missingNW; }).length;
+
+    function pct(n) { return total ? Math.round((n / total) * 100) : 0; }
+
+    document.getElementById('kpiGrid').innerHTML =
+      '<div class="kpi-card"><div class="kpi-title">Łączna liczba partnerów</div><div class="kpi-val">' + total + '</div><div class="kpi-sub">W bieżącym filtrze</div></div>' +
+      '<div class="kpi-card"><div class="kpi-title">Partnerzy z historią zakupów</div><div class="kpi-val">' + activeBuyers + ' <span style="font-size:15px; color:#01a982;">(' + pct(activeBuyers) + '%)</span></div><div class="kpi-sub">Bez historii zakupów: ' + neverBought + ' (' + pct(neverBought) + '%)</div></div>' +
+      '<div class="kpi-card"><div class="kpi-title">Potencjał Cross-sell (1–2 luki)</div><div class="kpi-val">' + crossSellReady + ' <span style="font-size:15px; color:#2563eb;">(' + pct(crossSellReady) + '%)</span></div><div class="kpi-sub">Partnerzy z historią zakupów HPE</div></div>' +
+      '<div class="kpi-card"><div class="kpi-title">Brak zakupów Networking (NW)</div><div class="kpi-val">' + missingNW + ' <span style="font-size:15px; color:#d97706;">(' + pct(missingNW) + '%)</span></div><div class="kpi-sub">Potencjał HPE Aruba Networking</div></div>';
+
+    function renderBars(containerId, entries, color) {
+      var maxVal = 1;
+      for (var i = 0; i < entries.length; i++) {
+        if (entries[i][1] > maxVal) maxVal = entries[i][1];
+      }
+      document.getElementById(containerId).innerHTML = entries.map(function(item) {
+        var label = item[0];
+        var val = item[1];
+        return '<div class="bar-row">' +
+          '<div class="bar-label-row"><span><strong>' + escapeHtml(label) + '</strong></span><span>' + val + ' (' + pct(val) + '%)</span></div>' +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round((val / maxVal) * 100) + '%; background:' + color + ';"></div></div>' +
+        '</div>';
+      }).join('');
+    }
+
+    var segCounts = Object.create(null);
+    filteredPartners.forEach(function(p) { segCounts[p.segment] = (segCounts[p.segment] || 0) + 1; });
+    var segEntries = Object.keys(segCounts).map(function(k) { return [k, segCounts[k]]; }).sort(function(a, b) { return b[1] - a[1]; });
+    renderBars('chartSegment', segEntries, '#1b2432');
+
+    var missingStats = [
+      ['Brak zakupów: Compute', filteredPartners.filter(function(p) { return p.missingCompute; }).length],
+      ['Brak zakupów: Hybrid Cloud', filteredPartners.filter(function(p) { return p.missingHC; }).length],
+      ['Brak zakupów: Networking (Aruba)', filteredPartners.filter(function(p) { return p.missingNW; }).length],
+      ['Brak zakupów we wszystkich 3 liniach', filteredPartners.filter(function(p) { return p.missingCompute && p.missingHC && p.missingNW; }).length]
+    ];
+    renderBars('chartMissingCats', missingStats, '#01a982');
+
+    var cityCounts = Object.create(null);
+    filteredPartners.forEach(function(p) { cityCounts[p.city] = (cityCounts[p.city] || 0) + 1; });
+    var cityEntries = Object.keys(cityCounts).filter(function(city) { return city !== 'BRAK MIASTA'; }).map(function(k) { return [k, cityCounts[k]]; }).sort(function(a, b) { return b[1] - a[1]; }).slice(0, 10);
+    renderBars('chartCities', cityEntries, '#2563eb');
+    if (!cityEntries.length) document.getElementById('chartCities').textContent = 'Brak miast w bieżącym zestawie wyników.';
+
+    var buckets = [
+      ['Ostatni zakup ≤ 90 dni', filteredPartners.filter(function(p) { return !p.neverBought && p.daysSinceLast <= 90; }).length],
+      ['Ostatni zakup 91 – 180 dni', filteredPartners.filter(function(p) { return !p.neverBought && p.daysSinceLast > 90 && p.daysSinceLast <= 180; }).length],
+      ['Ostatni zakup 181 – 365 dni', filteredPartners.filter(function(p) { return !p.neverBought && p.daysSinceLast > 180 && p.daysSinceLast <= 365; }).length],
+      ['Ostatni zakup > 365 dni', filteredPartners.filter(function(p) { return !p.neverBought && p.daysSinceLast > 365; }).length],
+      ['Nigdy nie kupował (never)', neverBought]
+    ];
+    renderBars('chartDormancy', buckets, '#d97706');
+  }
+
+  function openDrawer(id) {
+    var p = null;
+    for (var i = 0; i < allPartners.length; i++) {
+      if (allPartners[i].id === id) { p = allPartners[i]; break; }
+    }
+    if (!p) return;
+
+    document.getElementById('d-name').textContent = p.partner;
+    document.getElementById('d-meta').textContent = p.ppid + ' · ' + p.segment + ' · ' + p.city;
+    document.getElementById('d-bp').textContent = p.bpViaYou ? p.bpRaw : 'Empty / No';
+    document.getElementById('d-last').textContent = p.lastPurchase;
+    document.getElementById('d-days-ago').textContent = p.neverBought ? 'Brak historii zakupów' : (p.daysSinceLast + ' dni przed importem');
+    document.getElementById('d-reg').textContent = p.registered;
+    document.getElementById('d-prv').textContent = p.prvRaw;
+
+    var lines = [
+      { name: 'Compute (Serwery)', code: p.tierC, missing: p.missingCompute },
+      { name: 'Hybrid Cloud (Storage / HCI)', code: p.tierHC, missing: p.missingHC },
+      { name: 'Networking (HPE Aruba)', code: p.tierNW, missing: p.missingNW }
+    ];
+
+    document.getElementById('d-prv-table').innerHTML = lines.map(function(l) {
+      return '<tr>' +
+        '<td><strong>' + l.name + '</strong></td>' +
+        '<td><span class="tier-chip tier-' + l.code + '">' + tierFullName(l.code) + '</span></td>' +
+        '<td>' + (l.missing ? '<span style="color:#c2410c; font-weight:600;">Brak zakupu (No HPE purchase in)</span>' : '<span style="color:#15803d; font-weight:600;">Aktywny zakupowo</span>') + '</td>' +
+        '<td>' + (l.missing ? 'Szansa Cross-sell / Activation' : 'Utrzymanie i wzrost') + '</td>' +
+      '</tr>';
+    }).join('');
+
+    document.getElementById('d-rec-title').textContent = p.action.title;
+    document.getElementById('d-rec-desc').textContent = p.action.desc;
+
+    document.getElementById('partnerDrawer').classList.add('open');
+  }
+
+  function closeDrawer() {
+    document.getElementById('partnerDrawer').classList.remove('open');
+  }
+
+  function exportFilteredCSV() {
+    if (filteredPartners.length === 0) {
+      showMessage('Brak danych do wyeksportowania.');
+      return;
+    }
+    var headers = ['Partner', 'PPID', 'Segment', 'PRV tier C/HC/NW', 'No HPE purchase in', 'Last HPE purchase (any)', 'Registered / 1st purchase', 'BP via you', 'City', 'Recommended Action'];
+    var rows = filteredPartners.map(function(p) {
+      var vals = [
+        p.partner, p.ppid, p.segment, p.prvRaw,
+        p.noPurchaseCategoriesRaw, p.lastPurchase, p.registered,
+        p.bpRaw, p.city, p.action.label
+      ];
+      return vals.map(function(v) {
+        return '"' + String(v).split('"').join('""') + '"';
+      }).join(';');
+    });
+
+    var csvContent = '\uFEFF' + [headers.join(';')].concat(rows).join('\r\n');
+    var blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'HPE_Partners_Filtered_' + reportDay(activeReport.loadedAt) + '.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .split('&').join('&amp;')
+      .split('<').join('&lt;')
+      .split('>').join('&gt;')
+      .split('"').join('&quot;');
+  }
+
+  const reportTimeZone = 'Europe/Warsaw';
+  const datePartsFormat = new Intl.DateTimeFormat('en-CA', {
+    timeZone: reportTimeZone, year: 'numeric', month: '2-digit', day: '2-digit'
+  });
+  const dateTimeFormat = new Intl.DateTimeFormat('pl-PL', {
+    timeZone: reportTimeZone, dateStyle: 'medium', timeStyle: 'medium'
+  });
+  const timeFormat = new Intl.DateTimeFormat('pl-PL', {
+    timeZone: reportTimeZone, timeStyle: 'medium'
+  });
+  const monthFormat = new Intl.DateTimeFormat('pl-PL', { month: 'long', year: 'numeric' });
+  const dayFormat = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'long' });
+  const el = (id) => document.getElementById(id);
+  const numberFormat = new Intl.NumberFormat('pl-PL');
+  let databasePromise;
+  let latestReportId;
+  let activeReport;
+  let reportHistory = [];
+  let calendarMonth;
+  let selectedDay;
+  let importing = false;
+  let viewingReport = false;
+
+  function reportDay(timestamp) {
+    const parts = Object.fromEntries(datePartsFormat.formatToParts(timestamp).map(({ type, value }) => [type, value]));
+    return parts.year + '-' + parts.month + '-' + parts.day;
+  }
+
+  function openArchive() {
+    if (!databasePromise) {
+      databasePromise = new Promise((resolve, reject) => {
+        const request = indexedDB.open('hpe-partner-analyzer', 1);
+        request.onupgradeneeded = () => {
+          const reports = request.result.createObjectStore('reports', { keyPath: 'id', autoIncrement: true });
+          reports.createIndex('byImport', ['loadedAt', 'name', 'count']);
+        };
+        request.onsuccess = () => {
+          request.result.onversionchange = () => {
+            request.result.close();
+            databasePromise = undefined;
+          };
+          resolve(request.result);
+        };
+        request.onerror = () => reject(request.error);
+      }).catch((error) => {
+        databasePromise = undefined;
+        throw error;
+      });
+    }
+    return databasePromise;
+  }
+
+  async function saveReport(report) {
+    const db = await openArchive();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction('reports', 'readwrite');
+      const request = transaction.objectStore('reports').add(report);
+      transaction.oncomplete = () => resolve(request.result);
+      transaction.onabort = () => reject(transaction.error);
+    });
+  }
+
+  async function listReports() {
+    const db = await openArchive();
+    return new Promise((resolve, reject) => {
+      const reports = [];
+      const request = db.transaction('reports').objectStore('reports').index('byImport').openKeyCursor(null, 'prev');
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const cursor = request.result;
+        if (!cursor) {
+          reports.sort((a, b) => b.loadedAt - a.loadedAt || b.id - a.id);
+          resolve(reports);
+          return;
+        }
+        const [loadedAt, name, count] = cursor.key;
+        reports.push({ id: cursor.primaryKey, loadedAt, name, count, day: reportDay(loadedAt) });
+        cursor.continue();
+      };
+    });
+  }
+
+  async function readReport(id) {
+    const db = await openArchive();
+    return new Promise((resolve, reject) => {
+      const request = db.transaction('reports').objectStore('reports').get(id);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  function resetFilterValues() {
+    for (const id of ['filterSegment', 'filterTier', 'filterNoPurchaseCat', 'filterCity', 'filterBp']) {
+      el(id).value = 'ALL';
+    }
+    el('searchInput').value = '';
+    currentPage = 1;
+    activePill = 'ALL';
+    document.querySelectorAll('.pill').forEach((pill) => {
+      pill.classList.toggle('active', pill.dataset.pill === 'ALL');
+    });
+  }
+
+  function updateReportBar() {
+    if (!activeReport) return;
+    const historical = activeReport.id && latestReportId && activeReport.id !== latestReportId;
+    el('reportState').textContent = historical ? 'Raport archiwalny' : (activeReport.id ? 'Najnowszy raport' : 'Raport niezapisany w historii');
+    el('fileStatusText').textContent = activeReport.name + ' · Import ' + dateTimeFormat.format(activeReport.loadedAt)
+      + ' · Wiersze: ' + numberFormat.format(activeReport.count);
+    el('latestReportButton').classList.toggle('hidden', !latestReportId || activeReport.id === latestReportId);
+  }
+
+  function displayReport(report) {
+    activeReport = report;
+    allPartners = report.partners;
+    closeDrawer();
+    el('reportBar').classList.remove('hidden');
+    el('emptyStateBox').classList.add('hidden');
+    el('filtersPanel').classList.remove('hidden');
+    el('quickBar').classList.remove('hidden');
+    populateFilterOptions();
+    resetFilterValues();
+    switchView(activeView);
+    updateReportBar();
+  }
+
+  async function selectReport(id) {
+    if (!id || importing || viewingReport) return;
+    viewingReport = true;
+    try {
+      const report = await readReport(id);
+      if (!report) throw new Error('Missing report');
+      el('msgBanner').classList.add('hidden');
+      displayReport(report);
+      if (el('historyDialog').open) el('historyDialog').close();
+      el('historyButton').focus();
+    } catch (error) {
+      const message = 'Nie udało się otworzyć raportu. Spróbuj ponownie.';
+      if (el('historyDialog').open) el('historyEmpty').textContent = message;
+      else showMessage(message);
+    } finally {
+      viewingReport = false;
+    }
+  }
+
+  async function handleLoadedFile(file) {
+    if (!file || importing || viewingReport) return;
+    importing = true;
+    try {
+      const loadedAt = Date.now();
+      const partners = parseCSV(await file.text(), reportDay(loadedAt));
+      if (!partners.length) {
+        showMessage('Nie znaleziono danych partnerów. Sprawdź format CSV i nagłówki.');
+        return;
+      }
+      const report = { name: file.name, loadedAt, count: partners.length, partners };
+      el('msgBanner').classList.add('hidden');
+      try {
+        report.id = await saveReport(report);
+        latestReportId = report.id;
+      } catch (error) {
+        showMessage('CSV jest otwarty, ale przeglądarka nie zapisała go w historii. Zachowaj plik źródłowy.');
+      }
+      displayReport(report);
+    } catch (error) {
+      showMessage('Nie udało się wczytać pliku. Sprawdź, czy plik jest dostępny i ma format CSV.');
+    } finally {
+      importing = false;
+    }
+  }
+
+  function calendarDate(day) {
+    return new Date(day + 'T12:00:00');
+  }
+
+  function calendarDayKey(year, month, day) {
+    return year + '-' + String(month + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+  }
+
+  function changeCalendarMonth(delta) {
+    const year = calendarMonth.getFullYear();
+    const month = calendarMonth.getMonth() + delta;
+    calendarMonth = new Date(year, month, 1, 12);
+    const monthKey = calendarDayKey(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1).slice(0, 7);
+    selectedDay = reportHistory.find((report) => report.day.startsWith(monthKey))?.day;
+    renderCalendar();
+  }
+
+  function renderCalendar() {
+    const grid = el('calendarGrid');
+    grid.replaceChildren();
+    el('calendarMonth').textContent = monthFormat.format(calendarMonth);
+    for (const label of ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'So', 'Nd']) {
+      const cell = document.createElement('span');
+      cell.className = 'calendar-week';
+      cell.textContent = label;
+      grid.append(cell);
+    }
+    const year = calendarMonth.getFullYear();
+    const month = calendarMonth.getMonth();
+    const offset = (calendarMonth.getDay() + 6) % 7;
+    const monthLength = new Date(year, month + 1, 0, 12).getDate();
+    const counts = new Map();
+    for (const { day } of reportHistory) counts.set(day, (counts.get(day) || 0) + 1);
+    for (let index = 0; index < offset; index++) grid.append(document.createElement('span'));
+    for (let day = 1; day <= monthLength; day++) {
+      const key = calendarDayKey(year, month, day);
+      const count = counts.get(key);
+      const cell = document.createElement(count ? 'button' : 'span');
+      cell.className = 'calendar-day';
+      cell.textContent = day;
+      if (count) {
+        cell.type = 'button';
+        cell.dataset.day = key;
+        cell.setAttribute('aria-label', dayFormat.format(calendarDate(key)) + ', liczba importów: ' + count);
+        cell.setAttribute('aria-pressed', String(key === selectedDay));
+        cell.addEventListener('click', () => {
+          selectedDay = key;
+          grid.querySelectorAll('button').forEach((button) => {
+            button.setAttribute('aria-pressed', String(button.dataset.day === selectedDay));
+          });
+          renderHistoryEntries();
+        });
+      }
+      grid.append(cell);
+    }
+    renderHistoryEntries();
+  }
+
+  function renderHistoryEntries() {
+    const container = el('historyEntries');
+    container.replaceChildren();
+    el('calendarSelection').textContent = selectedDay ? dayFormat.format(calendarDate(selectedDay)) : 'Importy w tym miesiącu';
+    el('historyEmpty').textContent = selectedDay ? '' : 'Brak zapisanych raportów w tym miesiącu.';
+    for (const report of reportHistory.filter((item) => item.day === selectedDay)) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'history-entry';
+      const name = document.createElement('strong');
+      name.textContent = report.name;
+      const details = document.createElement('span');
+      details.textContent = timeFormat.format(report.loadedAt) + ' · Wiersze: ' + numberFormat.format(report.count);
+      if (report.id === activeReport?.id) {
+        button.setAttribute('aria-current', 'true');
+        details.textContent += ' · Otwarty raport';
+      }
+      button.append(name, details);
+      button.addEventListener('click', () => selectReport(report.id));
+      container.append(button);
+    }
+  }
+
+  async function openHistory() {
+    const dialog = el('historyDialog');
+    el('calendarGrid').replaceChildren();
+    el('historyEntries').replaceChildren();
+    el('calendarMonth').textContent = '';
+    el('calendarSelection').textContent = 'Zapisane raporty';
+    el('historyEmpty').textContent = 'Wczytywanie historii…';
+    el('calendarPrevious').disabled = true;
+    el('calendarNext').disabled = true;
+    dialog.showModal();
+    try {
+      reportHistory = await listReports();
+      latestReportId = reportHistory[0]?.id;
+      updateReportBar();
+      const startingReport = reportHistory.find((report) => report.id === activeReport?.id) || reportHistory[0];
+      selectedDay = startingReport?.day;
+      const date = calendarDate(selectedDay || reportDay(Date.now()));
+      calendarMonth = new Date(date.getFullYear(), date.getMonth(), 1, 12);
+      renderCalendar();
+      el('calendarPrevious').disabled = false;
+      el('calendarNext').disabled = false;
+    } catch (error) {
+      el('historyEmpty').textContent = 'Historia jest niedostępna w tej przeglądarce.';
+    }
+  }
+
+  el('historyButton').addEventListener('click', openHistory);
+  el('calendarPrevious').addEventListener('click', () => changeCalendarMonth(-1));
+  el('calendarNext').addEventListener('click', () => changeCalendarMonth(1));
+  el('latestReportButton').addEventListener('click', () => selectReport(latestReportId));
+  el('resetFiltersButton').addEventListener('click', () => {
+    resetFilterValues();
+    applyFilters();
+  });
+
+  async function restoreLatestReport() {
+    try {
+      const reports = await listReports();
+      if (!reports.length || activeReport || importing || viewingReport) return;
+      const report = await readReport(reports[0].id);
+      if (report && !activeReport && !importing && !viewingReport) {
+        latestReportId = report.id;
+        displayReport(report);
+      }
+    } catch (error) {
+      // The import flow can still open CSV files if the browser blocks storage.
+    }
+  }
+  restoreLatestReport();
+
+  el('csvFileInput').addEventListener('change', (event) => {
+    const file = event.target.files[0];
+    event.target.value = '';
+    handleLoadedFile(file);
+  });
+
+  window.addEventListener('dragover', function(e) {
+    e.preventDefault();
+    document.getElementById('emptyStateBox').classList.add('dragover');
+  });
+  window.addEventListener('dragleave', function(e) {
+    document.getElementById('emptyStateBox').classList.remove('dragover');
+  });
+  window.addEventListener('drop', function(e) {
+    e.preventDefault();
+    document.getElementById('emptyStateBox').classList.remove('dragover');
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+      handleLoadedFile(e.dataTransfer.files[0]);
+    }
+  });
+</script>
+</body>
+</html>
